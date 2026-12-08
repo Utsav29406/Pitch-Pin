@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import { Suspense } from "react";
 import { BottomNav } from "@/components/bottom-nav";
 import { InstallBanner } from "@/components/install-app";
+import { IosGlass } from "@/components/ios-glass";
 import { NavProgress } from "@/components/nav-progress";
 import { OpeningSplash } from "@/components/opening-splash";
 import { PwaRegister } from "@/components/pwa-register";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN" className={`${inter.variable} ${fraunces.variable} h-full`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
+        <IosGlass />
         <OpeningSplash />
         <Suspense>
           <NavProgress />

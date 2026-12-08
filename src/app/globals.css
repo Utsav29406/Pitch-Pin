@@ -427,3 +427,64 @@ html[data-splash="off"] .ks, body:has(.admin-theme) .ks { display: none; }
 @keyframes ks-show { to { opacity: 1; } }
 @keyframes ks-fade { to { opacity: 0; } }
 @keyframes ks-gone { to { visibility: hidden; } }
+
+
+
+/* ---------- iPhone only: liquid-glass buttons (see components/ios-glass.tsx) ----------
+   Every button-shaped <button>/<a> becomes a glass pill in its usual colour: gloss on top, a rim of light that
+   slowly circles it, a finger ripple and a jelly bounce. The things that slide between options (the bottom-bar
+   highlight and the Sign in / Create account switch) get the same glass. Unlayered so it beats Tailwind.
+   Android, iPad and desktop never get data-iphone, so they keep the normal buttons. */
+@property --ga { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --rr { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --ra { syntax: "<number>"; inherits: false; initial-value: 0; }
+html[data-iphone] :is(:is(button, a):is([class^="h-"], [class*=" h-1"], [class*=" h-8"], [class*=" h-9"], [class*="min-h-[58px]"], .auth-submit, .auth-google):not([role="switch"]), nav a[aria-current="page"].bg-night, .auth-thumb) {
+  isolation: isolate; overflow: hidden; -webkit-tap-highlight-color: transparent; border-radius: 999px;
+  --ripple: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / var(--ra)) var(--rr), transparent calc(var(--rr) + 28px));
+  --gloss: radial-gradient(120% 75% at 50% -18%, rgb(255 255 255 / .5), rgb(255 255 255 / 0) 58%);
+  background-image: var(--ripple), var(--gloss);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), inset 0 -1px 2px rgb(15 36 24 / .06), 0 8px 20px -10px rgb(15 36 24 / .3);
+  transition: transform .65s cubic-bezier(.3, 1.9, .5, 1), background-color .25s, border-color .25s, color .25s, box-shadow .25s;
+}
+html[data-iphone] :is(:is(button, a):is([class^="h-"], [class*=" h-1"], [class*=" h-8"], [class*=" h-9"], [class*="min-h-[58px]"], .auth-submit, .auth-google):not([role="switch"]), nav a[aria-current="page"].bg-night) { position: relative; }
+html[data-iphone] :is(button, a)[class*="min-h-[58px]"] { border-radius: 20px; }
+html[data-iphone] .auth-tabs { border-radius: 999px; }
+/* Frosted clear glass for buttons with no fill of their own: still white, just see-through. */
+html[data-iphone] :is(button, a):is([class^="h-"], [class*=" h-1"], [class*=" h-8"], [class*=" h-9"], [class*="min-h-[58px]"], .auth-submit, .auth-google):not([role="switch"]):is(.bg-card, .bg-background, :not([class^="bg-"], [class*=" bg-"])):not([class*="border-[#f2f6ee]"], .auth-submit):not(:disabled) {
+  background-color: rgb(255 255 255 / .62); border-color: transparent;
+  background-image: var(--ripple), var(--gloss), linear-gradient(180deg, rgb(255 255 255 / .6), rgb(255 255 255 / .15));
+  -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8);
+}
+/* Smoky glass on the dark partner section, so its white text stays readable. */
+html[data-iphone] :is(button, a)[class*="border-[#f2f6ee]"] {
+  background-color: rgb(255 255 255 / .1); border-color: transparent; -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 10px 24px -12px rgb(0 0 0 / .6);
+}
+/* Filled buttons keep exactly their colour; the glass comes from gloss, an inner shade and a soft glow. */
+html[data-iphone] :is(:is(button, a):is([class^="h-"], [class*=" h-1"], [class*=" h-8"], [class*=" h-9"], [class*="min-h-[58px]"], .auth-submit, .auth-google):not([role="switch"]):is(.bg-primary, .bg-night, .bg-destructive, .bg-gold-light, [class*="bg-[#131a24]"], .auth-submit), nav a[aria-current="page"].bg-night, .auth-thumb):not(:disabled) {
+  background-image: var(--ripple), var(--gloss), linear-gradient(180deg, rgb(255 255 255 / .08), rgb(0 0 0 / .12));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 -3px 10px rgb(0 0 0 / .18), 0 12px 24px -12px rgb(15 36 24 / .6);
+}
+/* Rim of light circling the edge (still on the time slots, to keep scrolling smooth). */
+html[data-iphone] :is(:is(button, a):is([class^="h-"], [class*=" h-1"], [class*=" h-8"], [class*=" h-9"], [class*="min-h-[58px]"], .auth-submit, .auth-google):not([role="switch"]), nav a[aria-current="page"].bg-night, .auth-thumb):not(:disabled)::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--ga), rgb(255 255 255 / .95), rgb(255 255 255 / .2) 25%, rgb(255 255 255 / .05) 50%, rgb(255 255 255 / .55) 75%, rgb(255 255 255 / .95));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+html[data-iphone] :is(:is(button, a):is([class^="h-"], [class*=" h-1"], [class*=" h-8"], [class*=" h-9"], .auth-submit, .auth-google):not([role="switch"]), nav a[aria-current="page"].bg-night, .auth-thumb):not(:disabled)::before { animation: ios-rim 5s linear infinite; }
+/* A sheet of light gliding across filled buttons every few seconds (the hero "Find" button has its own). */
+html[data-iphone] :is(button, a):is([class^="h-"], [class*=" h-1"], [class*=" h-8"], [class*=" h-9"], .auth-submit, .auth-google):not([role="switch"]):is(.bg-primary, .bg-night, .bg-destructive, .bg-gold-light, [class*="bg-[#131a24]"], .auth-submit):not(:disabled, .hero-find)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; transform: translateX(-130%) skewX(-12deg);
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .32) 50%, transparent 70%);
+  animation: ios-sweep 4s 1s ease-in-out infinite;
+}
+/* Press: squash like jelly, spring back with a wobble; the ripple spreads from the finger. */
+html[data-iphone] :is(:is(button, a):is([class^="h-"], [class*=" h-1"], [class*=" h-8"], [class*=" h-9"], [class*="min-h-[58px]"], .auth-submit, .auth-google):not([role="switch"]), nav a):not(:disabled):active { transform: scale(1.03, .9); transition-duration: .14s; transition-timing-function: ease-out; }
+html[data-iphone] :is(:is(button, a):is([class^="h-"], [class*=" h-1"], [class*=" h-8"], [class*=" h-9"], [class*="min-h-[58px]"], .auth-submit, .auth-google):not([role="switch"]), nav a).ios-tap { animation: ios-ripple .7s ease-out; }
+@keyframes ios-rim { to { --ga: 360deg; } }
+@keyframes ios-sweep { 0% { transform: translateX(-130%) skewX(-12deg); } 45%, 100% { transform: translateX(130%) skewX(-12deg); } }
+@keyframes ios-ripple { from { --rr: 0px; --ra: .45; } to { --rr: 260px; --ra: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-iphone] :is(button, a, .auth-thumb)::before, html[data-iphone] :is(button, a)::after, html[data-iphone] :is(button, a).ios-tap { animation: none !important; }
+  html[data-iphone] :is(button, a):active { transform: none !important; }
+}
