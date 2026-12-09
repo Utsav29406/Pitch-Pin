@@ -207,7 +207,7 @@ export function LoginForm({ google = false }: { google?: boolean }) {
 
       <p className="text-center text-sm text-muted-foreground">
         {signup ? "Already have an account? " : "New to PitchPin? "}
-        <button type="button" onClick={() => switchTo(signup ? "signin" : "signup")} className="font-bold text-primary underline underline-offset-[3px]">
+        <button type="button" onClick={() => switchTo(signup ? "signin" : "signup")} className="inline-flex min-h-10 items-center px-1 font-bold text-primary underline underline-offset-[3px]">
           {signup ? "Sign in" : "Create account"}
         </button>
       </p>

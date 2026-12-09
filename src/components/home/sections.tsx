@@ -30,7 +30,7 @@ export function SectionHead({
         <h2 className="text-2xl font-semibold lg:text-[34px]">{title}</h2>
       </div>
       {href && (
-        <Link href={href} className="flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline">
+        <Link href={href} className="flex min-h-10 shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline">
           {linkLabel}
           <ArrowRight className="hidden size-4 lg:block" aria-hidden="true" />
         </Link>

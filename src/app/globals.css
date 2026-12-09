@@ -366,6 +366,17 @@ body:has(.admin-theme) .site-main { padding-bottom: 0; display: flex; flex-direc
 @keyframes nav-crawl { 0% { transform: scaleX(0); } 10% { transform: scaleX(.35); } 100% { transform: scaleX(.92); } }
 @media (prefers-reduced-motion: reduce) { .nav-progress[data-state="loading"] { animation: none; transform: scaleX(.6); } }
 
+/* ---------- Phone action bars (Hold in slot-picker.tsx, Publish in owner/turf-form.tsx) ----------
+   They sit just above the bottom tab bar, safe area included. */
+.form-dock { bottom: 16px; }
+@media (max-width: 1023.98px) {
+  .booking-dock { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 72px); }
+  .form-dock { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 80px); }
+  /* The install banner would sit on top of the Hold / Publish button, and the last slots need room above both bars. */
+  body:has(.booking-dock, .form-dock) .install-banner { display: none; }
+  body:has(.booking-dock) .site-main { padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + 168px); }
+}
+
 /* ---------- Floating glass navbar + tab bar ---------- */
 @layer components {
   .glass-bar { background: rgb(255 255 255 / .82); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);

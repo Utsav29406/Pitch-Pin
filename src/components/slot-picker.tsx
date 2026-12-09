@@ -187,7 +187,7 @@ export function SlotPicker({ slug, courts, days, initialDate, initialHour }: Pro
       </div>
 
       {/* Summary: sticky card on desktop, docked bar on phones */}
-      <aside className="fixed inset-x-0 bottom-[84px] z-30 border-t bg-background/95 px-4 py-3 backdrop-blur lg:sticky lg:top-20 lg:rounded-[20px] lg:border lg:bg-card lg:p-5">
+      <aside className="booking-dock fixed inset-x-0 z-30 border-t bg-background/95 px-4 py-3 backdrop-blur lg:sticky lg:top-20 lg:rounded-[20px] lg:border lg:bg-card lg:p-5">
         <div className="mx-auto flex max-w-6xl items-center gap-4 lg:flex-col lg:items-stretch">
           <div className="hidden flex-col gap-2 text-sm lg:flex">
             <h2 className="text-lg font-semibold">Your booking</h2>

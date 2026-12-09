@@ -50,7 +50,9 @@ async function BookingDetail({ params }: { params: PageProps<"/bookings/[id]">["
             ? b.mode === "SPLIT"
               ? `All ${b.squadSize} players paid. Show this QR at the gate.`
               : "Paid in full. Show this QR at the gate."
-            : "The hold ended before payment was complete. Any payments were refunded."}
+            : b.status === "CANCELLED"
+              ? "This booking was cancelled. Anyone who had paid has been refunded."
+              : "The hold ended before payment was complete. Anyone who had paid has been refunded."}
         </p>
       </div>
 
@@ -66,7 +68,7 @@ async function BookingDetail({ params }: { params: PageProps<"/bookings/[id]">["
             ["Date", longDate(iso)],
             ["Time", rangeLabel(b.startHour, b.endHour)],
             ["Court", `${b.court.name} · ${b.court.format}`],
-            ["Paid", rupees(b.amount)],
+            [confirmed ? "Paid" : "Total", rupees(b.amount)],
           ].map(([k, v]) => (
             <div key={k}>
               <dt className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">{k}</dt>
@@ -96,9 +98,11 @@ async function BookingDetail({ params }: { params: PageProps<"/bookings/[id]">["
         <ReminderSettings initial={{ emailOptIn: profile.emailOptIn, pushOptIn: profile.pushOptIn }} />
       )}
 
-      <p className="text-xs text-muted-foreground">
-        To cancel, contact the turf or email teampitchpinn@gmail.com. If a booking is cancelled, every paid share is refunded to the original payment method. <a href="/terms#cancellations" className="font-semibold underline underline-offset-2">Cancellation terms</a>
-      </p>
+      {confirmed && (
+        <p className="text-xs text-muted-foreground">
+          To cancel, contact the turf or email teampitchpinn@gmail.com. If a booking is cancelled, every paid share is refunded to the original payment method. <a href="/terms#cancellations" className="font-semibold underline underline-offset-2">Cancellation terms</a>
+        </p>
+      )}
     </>
   );
 }

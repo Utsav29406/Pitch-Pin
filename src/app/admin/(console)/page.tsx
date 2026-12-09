@@ -60,9 +60,9 @@ async function Overview() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <section className="flex min-w-0 flex-col gap-3">
-          <div className="flex items-baseline justify-between">
+          <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold">Latest bookings</h2>
-            <Link href="/admin/bookings" className="text-sm font-semibold text-primary hover:underline">
+            <Link href="/admin/bookings" className="inline-flex min-h-10 items-center text-sm font-semibold text-primary hover:underline">
               All bookings →
             </Link>
           </div>
@@ -89,9 +89,9 @@ async function Overview() {
         </section>
 
         <section className="flex min-w-0 flex-col gap-3">
-          <div className="flex items-baseline justify-between">
+          <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold">Waiting for review</h2>
-            <Link href="/admin/claims" className="text-sm font-semibold text-primary hover:underline">
+            <Link href="/admin/claims" className="inline-flex min-h-10 items-center text-sm font-semibold text-primary hover:underline">
               Claims →
             </Link>
           </div>

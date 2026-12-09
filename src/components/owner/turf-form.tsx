@@ -275,7 +275,7 @@ export function TurfForm({
         </button>
       </Section>
 
-      <div className="sticky bottom-[92px] z-20 flex flex-col gap-2 rounded-2xl border bg-card/95 p-3 shadow-lg backdrop-blur lg:bottom-4">
+      <div className="form-dock sticky z-20 flex flex-col gap-2 rounded-2xl border bg-card/95 p-3 shadow-lg backdrop-blur">
         {error && (
           <p role="alert" className="text-sm font-semibold text-destructive">
             {error}

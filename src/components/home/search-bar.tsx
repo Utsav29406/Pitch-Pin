@@ -94,7 +94,7 @@ export function HeroSearch() {
       }}
       className="hero-search relative flex w-full max-w-2xl flex-col gap-2 rounded-[22px] bg-card p-2 text-foreground shadow-2xl shadow-black/30 sm:flex-row sm:items-center sm:gap-0 sm:rounded-full"
     >
-      <label className="relative flex h-12 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold sm:w-52 sm:rounded-none sm:border-r">
+      <label className="relative flex h-12 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold sm:w-44 sm:rounded-none sm:border-r">
         <MapPin className="size-4 text-primary" aria-hidden="true" />
         <span className="sr-only">Area</span>
         <select
