@@ -25,7 +25,7 @@ export function BottomNav() {
       {current >= 0 && (
         <span
           aria-hidden="true"
-          className="tab-pill pointer-events-none absolute inset-y-1.5 left-1.5 rounded-full bg-primary transition-transform duration-500 ease-[cubic-bezier(.3,1.4,.5,1)] motion-reduce:transition-none"
+          className="tab-pill pointer-events-none absolute inset-y-1.5 left-1.5 rounded-full bg-primary transition-transform duration-500 ease-[cubic-bezier(.25,1.08,.4,1)] motion-reduce:transition-none"
           style={{ width: "calc((100% - 24px) / 4)", transform: `translateX(calc(${current} * (100% + 4px)))` }}
         />
       )}
