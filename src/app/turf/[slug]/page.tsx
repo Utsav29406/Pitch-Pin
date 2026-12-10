@@ -94,7 +94,7 @@ async function VenueDetail({
             className={
               android
                 ? "inline-flex h-12 w-fit items-center gap-2 rounded-full bg-secondary px-5 text-sm font-semibold"
-                : "w-fit text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                : "-my-3 inline-flex h-11 w-fit items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
             }
             href={directionsUrl(venue)}
             target="_blank"
