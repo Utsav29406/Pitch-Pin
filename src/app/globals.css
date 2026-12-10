@@ -533,3 +533,30 @@ html[data-iphone] :is(:is(button, a):is([class^="h-"], [class*=" h-1"], [class*=
   html[data-iphone] :is(button, a, .auth-thumb)::before, html[data-iphone] :is(button, a)::after, html[data-iphone] :is(button, a).ios-tap { animation: none !important; }
   html[data-iphone] :is(button, a):active { transform: none !important; }
 }
+
+/* ---------- Android phones: simpler Material-style layout (html[data-android], see ios-glass.tsx) ---------- */
+.android-only { display: none; }
+.md-ripple { position: fixed; z-index: 90; overflow: hidden; pointer-events: none; }
+.md-ripple i { position: absolute; border-radius: 50%; background: currentColor; opacity: .16; transform: scale(0); animation: md-ripple .55s ease-out forwards; }
+@keyframes md-ripple { to { transform: scale(1); opacity: 0; } }
+@media (max-width: 1023.98px) {
+  html[data-android] .android-only { display: flex; }
+  html[data-android] .android-hide { display: none; }
+  /* Flat bar attached to the bottom; the current tab gets a soft pill behind its icon. */
+  html[data-android] nav.tab-bar { inset-inline: 0; bottom: 0 !important; border-radius: 0; gap: 0; background: var(--card);
+    -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border: 0; border-top: 1px solid var(--border);
+    padding: 8px 4px max(10px, env(safe-area-inset-bottom)); }
+  html[data-android] nav.tab-bar .tab-pill { display: none; }
+  html[data-android] nav.tab-bar a { gap: 4px; padding: 0; border-radius: 0; font-size: 12px; color: var(--muted-foreground); }
+  html[data-android] nav.tab-bar a[aria-current="page"] { color: var(--foreground); }
+  html[data-android] nav.tab-bar a svg { box-sizing: content-box; padding: 4px 20px; border-radius: 16px; transition: background-color .25s; }
+  html[data-android] nav.tab-bar a[aria-current="page"] svg { background: #cfe5d6; color: #0c3b1f; }
+  /* On a turf the Hold bar takes the bottom; the tab bar steps aside. */
+  html[data-android] body:has(.booking-dock) nav.tab-bar { display: none; }
+  html[data-android] .booking-dock { bottom: 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  html[data-android] body:has(.booking-dock) .site-main { padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + 96px); }
+  html[data-android] .form-dock { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 72px); }
+  /* Bigger date buttons */
+  html[data-android] [aria-label="Choose a date"] button { min-height: 60px; }
+}
+@media (prefers-reduced-motion: reduce) { .md-ripple { display: none; } }

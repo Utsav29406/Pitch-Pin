@@ -1,3 +1,5 @@
+import { ChevronRight, Search } from "lucide-react";
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { CountUp } from "@/components/home/count-up";
@@ -7,14 +9,15 @@ import { CompactRow, HowItWorks, PartnerCta, SectionHead, SportTiles, SquadPromo
 import { VenueCard } from "@/components/venue-card";
 import { getDaySummaries } from "@/lib/availability";
 import { nextDays } from "@/lib/format";
-import type { VenueInfo } from "@/lib/types";
+import { isAndroidPhone } from "@/lib/platform";
+import { SPORTS, type VenueInfo } from "@/lib/types";
 import { fromPrice, getVenues } from "@/lib/venues";
 
 export default function HomePage() {
   return (
     <main className="flex flex-col gap-10 lg:gap-20">
       {/* Floodlit hero: lights flicker on, a 5-a-side plays out on the right */}
-      <section className="hero-night relative -mt-[66px] overflow-hidden pt-[66px] text-[#f2f6ee] md:-mt-[78px] md:pt-[78px]">
+      <section className="android-hide hero-night relative -mt-[66px] overflow-hidden pt-[66px] text-[#f2f6ee] md:-mt-[78px] md:pt-[78px]">
         <div className="hero-lamp hero-lamp-l" aria-hidden="true" />
         <div className="hero-lamp hero-lamp-r" aria-hidden="true" />
         <div className="hero-beam hero-beam-a" aria-hidden="true" />
@@ -44,7 +47,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 md:px-6 lg:gap-8">
+      <AndroidTop />
+
+      <section className="android-hide mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 md:px-6 lg:gap-8">
         <SectionHead eyebrow="What are you playing?" title="Pick your game" center />
         <SportTiles />
       </section>
@@ -53,12 +58,16 @@ export default function HomePage() {
         <Tonight />
       </Suspense>
 
-      <HowItWorks />
+      <div className="android-hide">
+        <HowItWorks />
+      </div>
 
-      <section className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 md:px-6">
+      <section className="android-hide mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 md:px-6">
         <SquadPromo />
         <PartnerCta />
       </section>
+
+      <AndroidHowTo />
     </main>
   );
 }
@@ -117,6 +126,20 @@ async function Tonight() {
     popular = mixed.slice(6);
     title = "Turfs across Ahmedabad";
     eyebrow = "Find your ground";
+  }
+
+  if (venues.length > 0 && (await isAndroidPhone())) {
+    // Android: one plain list, no carousel.
+    const seen = new Set<string>();
+    const list = [...spotlight, ...popular].filter((v) => !seen.has(v.id) && seen.add(v.id)).slice(0, 10);
+    return (
+      <section className="flex w-full flex-col gap-3 px-4">
+        <SectionHead title={open.length > 0 ? "Open tonight" : title} href="/turfs" linkLabel="See all" />
+        {list.map((v) => (
+          <CompactRow key={v.id} venue={v} summary={summaries.get(v.id)} date={today} />
+        ))}
+      </section>
+    );
   }
 
   if (venues.length === 0) {
@@ -231,5 +254,55 @@ function PitchLines() {
       <rect x="60" y="180" width="150" height="280" />
       <rect x="1230" y="180" width="150" height="280" />
     </svg>
+  );
+}
+
+/** Android only (hidden elsewhere by CSS): a search field and sport chips instead of the hero. */
+function AndroidTop() {
+  return (
+    <section className="android-only -mb-4 flex-col gap-3 pt-1">
+      <form action="/turfs" role="search" className="mx-4 flex h-13 items-center gap-3 rounded-full bg-secondary px-5">
+        <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <input
+          name="q"
+          type="search"
+          enterKeyHint="search"
+          placeholder="Search turf or area"
+          aria-label="Search turf or area"
+          className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+        />
+      </form>
+      <ul className="no-scrollbar flex gap-2 overflow-x-auto px-4" aria-label="Sports">
+        <li className="shrink-0">
+          <Link href="/turfs" className="inline-flex h-10 items-center rounded-xl bg-[#cfe5d6] px-4 text-sm font-semibold text-[#0c3b1f]">
+            All
+          </Link>
+        </li>
+        {SPORTS.map((s) => (
+          <li key={s.id} className="shrink-0">
+            <Link href={`/turfs?sport=${s.id}`} className="inline-flex h-10 items-center rounded-xl border bg-card px-4 text-sm font-semibold">
+              {s.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Android only: the 3 steps folded into one row at the end. */
+function AndroidHowTo() {
+  return (
+    <details className="android-only group mx-4 flex-col rounded-2xl bg-card">
+      <summary className="flex h-14 cursor-pointer list-none items-center justify-between px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+        How PitchPin works
+        <ChevronRight className="size-5 transition-transform group-open:rotate-90" aria-hidden="true" />
+      </summary>
+      <ol className="flex list-decimal flex-col gap-2 px-4 pb-4 pl-9 text-sm text-muted-foreground">
+        <li>Find a turf by area or sport and see its open hours.</li>
+        <li>Tap your hours. We hold them for 8 minutes while you pay.</li>
+        <li>Pay in full or split it with your squad over WhatsApp. Show your QR at the gate.</li>
+      </ol>
+    </details>
   );
 }

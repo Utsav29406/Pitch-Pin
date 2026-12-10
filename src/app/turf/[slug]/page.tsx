@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { SlotPicker } from "@/components/slot-picker";
 import { TurfPhoto } from "@/components/turf-photo";
 import { nextDays } from "@/lib/format";
+import { isAndroidPhone } from "@/lib/platform";
 import { directionsUrl, isBookable, mapsUrl, sportLabel, type VenueInfo } from "@/lib/types";
 import { getVenueBySlug, getVenues } from "@/lib/venues";
 
@@ -60,6 +61,7 @@ async function VenueDetail({
 
   await connection(); // "today" must be computed per request
   const days = nextDays(7);
+  const android = await isAndroidPhone();
 
   return (
     <>
@@ -69,7 +71,7 @@ async function VenueDetail({
           <h1 className="text-3xl font-semibold md:text-4xl">{venue.name}</h1>
           <p className="flex items-center gap-1.5 text-muted-foreground">
             <MapPin className="size-4" aria-hidden="true" />
-            {venue.address}
+            {android ? `${venue.area}, Ahmedabad` : venue.address}
           </p>
         </div>
         {venue.rating != null && <span className="rounded-lg bg-sun px-2.5 py-1 text-sm font-bold">★ {venue.rating.toFixed(1)}</span>}
@@ -89,14 +91,19 @@ async function VenueDetail({
       {isBookable(venue) ? (
         <>
           <a
-            className="w-fit text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            className={
+              android
+                ? "inline-flex h-12 w-fit items-center gap-2 rounded-full bg-secondary px-5 text-sm font-semibold"
+                : "w-fit text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            }
             href={directionsUrl(venue)}
             target="_blank"
             rel="noopener noreferrer"
           >
-            Get directions
+            {android && <Navigation className="size-4" aria-hidden="true" />}
+            {android ? "Directions" : "Get directions"}
           </a>
-          <SlotPicker slug={venue.slug} courts={venue.courts} days={days} initialDate={initialDate} initialHour={initialHour} />
+          <SlotPicker simple={android} slug={venue.slug} courts={venue.courts} days={days} initialDate={initialDate} initialHour={initialHour} />
         </>
       ) : (
         <ListingPanel venue={venue} />

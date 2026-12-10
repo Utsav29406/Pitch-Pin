@@ -18,7 +18,16 @@ type Props = {
   /** From the home screen: open on this date with this start hour selected. */
   initialDate?: string;
   initialHour?: number;
+  /** Android phones: only open hours, grouped into Morning / Afternoon / Evening / Night, no legend. */
+  simple?: boolean;
 };
+
+const PERIODS = [
+  ["Morning", 0, 12],
+  ["Afternoon", 12, 17],
+  ["Evening", 17, 21],
+  ["Night", 21, 24],
+] as const;
 
 async function fetchSlots(courtId: string, date: string): Promise<Slot[] | null> {
   try {
@@ -30,7 +39,7 @@ async function fetchSlots(courtId: string, date: string): Promise<Slot[] | null>
   }
 }
 
-export function SlotPicker({ slug, courts, days, initialDate, initialHour }: Props) {
+export function SlotPicker({ slug, courts, days, initialDate, initialHour, simple }: Props) {
   const router = useRouter();
   const [courtId, setCourtId] = useState(courts[0]?.id ?? "");
   const [date, setDate] = useState(initialDate && days.includes(initialDate) ? initialDate : days[0]);
@@ -170,20 +179,26 @@ export function SlotPicker({ slug, courts, days, initialDate, initialHour }: Pro
 
         <DateStrip days={days} value={date} onChange={pickDate} />
 
-        <ul className="flex flex-wrap gap-3 text-xs text-muted-foreground" aria-label="Legend">
+        {!simple && <ul className="flex flex-wrap gap-3 text-xs text-muted-foreground" aria-label="Legend">
           <li className="flex items-center gap-1.5"><i className="size-3 rounded border bg-card" />Open</li>
           <li className="flex items-center gap-1.5"><i className="size-3 rounded bg-primary" />Yours</li>
           <li className="flex items-center gap-1.5"><i className="size-3 rounded border border-held" />Someone&apos;s paying</li>
           <li className="flex items-center gap-1.5"><i className="size-3 rounded border border-dashed" />Booked</li>
           <li className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-coral" />Peak rate</li>
-        </ul>
+        </ul>}
 
+        {simple ? (
+          <SimpleSlots slots={slots} sel={sel} onToggle={toggle} />
+        ) : (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(112px,1fr))]">
           {slots === null
             ? Array.from({ length: 12 }, (_, i) => <div key={i} className="h-[58px] animate-pulse rounded-xl bg-secondary" />)
             : slots.map((s) => <SlotButton key={s.hour} slot={s} selected={sel.includes(s.hour)} onClick={() => toggle(s.hour)} />)}
         </div>
-        <p className="text-xs text-muted-foreground">Tap up to 4 hours in a row to book a longer game.</p>
+        )}
+        <p className="text-xs text-muted-foreground">
+          {simple ? "Only open hours are shown. Tap up to 4 hours in a row." : "Tap up to 4 hours in a row to book a longer game."}
+        </p>
       </div>
 
       {/* Summary: sticky card on desktop, docked bar on phones */}
@@ -227,6 +242,53 @@ export function SlotPicker({ slug, courts, days, initialDate, initialHour }: Pro
           </p>
         </div>
       </aside>
+    </div>
+  );
+}
+
+function SimpleSlots({ slots, sel, onToggle }: { slots: Slot[] | null; sel: number[]; onToggle: (h: number) => void }) {
+  if (slots === null) {
+    return (
+      <div className="grid grid-cols-3 gap-2">
+        {Array.from({ length: 6 }, (_, i) => <div key={i} className="h-14 animate-pulse rounded-2xl bg-secondary" />)}
+      </div>
+    );
+  }
+  const open = slots.filter((s) => s.status === "open");
+  if (!open.length) {
+    return <p className="rounded-2xl bg-card p-5 text-center text-muted-foreground">No open hours on this day. Try another date.</p>;
+  }
+  return (
+    <div className="flex flex-col gap-4">
+      {PERIODS.map(([name, from, to]) => {
+        const list = open.filter((s) => s.hour >= from && s.hour < to);
+        if (!list.length) return null;
+        return (
+          <section key={name} className="flex flex-col gap-2">
+            <h3 className="font-sans text-[13px] font-semibold text-muted-foreground">{name}</h3>
+            <div className="grid grid-cols-3 gap-2">
+              {list.map((s) => {
+                const on = sel.includes(s.hour);
+                return (
+                  <button
+                    key={s.hour}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => onToggle(s.hour)}
+                    className={cn(
+                      "relative flex h-14 flex-col items-center justify-center rounded-2xl border-[1.5px] tabular leading-tight transition-colors",
+                      on ? "border-primary bg-primary text-primary-foreground" : "bg-card",
+                    )}
+                  >
+                    <b className="text-[15px]">{hourLabel(s.hour)}</b>
+                    <small className={cn("text-xs", on ? "text-primary-foreground/80" : "text-muted-foreground")}>{rupees(s.price)}</small>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

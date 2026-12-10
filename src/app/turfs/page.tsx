@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DiscoverFilters } from "@/components/discover-filters";
+import { CompactRow } from "@/components/home/sections";
 import { VenueCard } from "@/components/venue-card";
 import { distanceKm, resolveNear } from "@/lib/areas";
 import { getDaySummaries } from "@/lib/availability";
 import { hasDatabase } from "@/lib/env";
+import { isAndroidPhone } from "@/lib/platform";
 import { longDate, nextDays } from "@/lib/format";
 import { SPORTS, type Sport } from "@/lib/types";
 import { fromPrice, getVenues } from "@/lib/venues";
@@ -59,7 +61,7 @@ async function Discover({ searchParams }: { searchParams: PageProps<"/turfs">["s
       (!ql || v.name.toLowerCase().includes(ql) || v.area.toLowerCase().includes(ql) || v.address.toLowerCase().includes(ql)),
   );
 
-  const summaries = await getDaySummaries(venues, date);
+  const [summaries, android] = await Promise.all([getDaySummaries(venues, date), isAndroidPhone()]);
   const rows = venues.map((v) => ({
     venue: v,
     from: fromPrice(v),
@@ -104,6 +106,12 @@ async function Discover({ searchParams }: { searchParams: PageProps<"/turfs">["s
           <div className="flex flex-col items-start gap-2 rounded-2xl border bg-card p-6">
             <p className="font-semibold">No turfs match</p>
             <p className="text-muted-foreground">Try another sport, area or search word.</p>
+          </div>
+        ) : android ? (
+          <div className="flex flex-col gap-3">
+            {rows.map((r) => (
+              <CompactRow key={r.venue.id} venue={r.venue} summary={r.summary} date={date} />
+            ))}
           </div>
         ) : (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(270px,100%),1fr))] gap-4">
