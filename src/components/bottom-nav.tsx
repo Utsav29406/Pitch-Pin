@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Compass, House, UserRound } from "lucide-react";
+import { CalendarDays, Compass, House, Store } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -9,7 +9,8 @@ const items = [
   { href: "/", label: "Home", icon: House, match: (p: string) => p === "/" },
   { href: "/turfs", label: "Explore", icon: Compass, match: (p: string) => p.startsWith("/turf") },
   { href: "/bookings", label: "Bookings", icon: CalendarDays, match: (p: string) => p.startsWith("/bookings") || p.startsWith("/checkout") },
-  { href: "/account", label: "Profile", icon: UserRound, match: (p: string) => p.startsWith("/account") || p.startsWith("/login") },
+  // Profile lives in the top bar (avatar or Sign in), so it isn't repeated here.
+  { href: "/partner", label: "Owners", icon: Store, match: (p: string) => p.startsWith("/partner") || p.startsWith("/owner") },
 ];
 
 /** Phone-only tab bar. The green pill slides to the current tab. */
