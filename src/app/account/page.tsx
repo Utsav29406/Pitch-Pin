@@ -1,5 +1,5 @@
 import { FormSubmit } from "@/components/form-submit";
-import { CalendarDays, ChevronRight, LogOut, Store } from "lucide-react";
+import { CalendarDays, ChevronRight, LogOut, Plus, Search, Store } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -52,14 +52,37 @@ async function Account() {
         <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
       </Link>
 
-      <Link href="/owner" className="flex min-h-14 items-center gap-3 rounded-[18px] border bg-card px-4 hover:shadow-sm">
-        <Store className="size-5 text-primary" aria-hidden="true" />
-        <span className="flex-1">
-          <span className="block font-semibold">{owned > 0 ? "Your turfs" : "Own a turf?"}</span>
-          <span className="block text-xs text-muted-foreground">{owned > 0 ? `${owned} turf${owned === 1 ? "" : "s"} · courts, prices and bookings` : "Claim it or add it, and take bookings"}</span>
-        </span>
-        <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
-      </Link>
+      {owned > 0 ? (
+        <Link href="/owner" className="flex min-h-14 items-center gap-3 rounded-[18px] border bg-card px-4 hover:shadow-sm">
+          <Store className="size-5 text-primary" aria-hidden="true" />
+          <span className="flex-1">
+            <span className="block font-semibold">Your turfs</span>
+            <span className="block text-xs text-muted-foreground">{`${owned} turf${owned === 1 ? "" : "s"} · courts, prices and bookings`}</span>
+          </span>
+          <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
+        </Link>
+      ) : (
+        <section aria-labelledby="own-turf" className="flex flex-col gap-4 rounded-[18px] border bg-card p-4">
+          <div className="flex items-start gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">
+              <Store className="size-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 id="own-turf" className="text-lg font-semibold">Own a turf?</h2>
+              <p className="text-sm text-muted-foreground">List it on PitchPin for free. Players book and pay online, and you manage courts, prices and bookings from your phone.</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Link href="/owner/claim" className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground">
+              <Search className="size-4" aria-hidden="true" /> Claim your turf
+            </Link>
+            <Link href="/owner/new" className="flex h-12 items-center justify-center gap-1.5 rounded-full border bg-background px-3 text-sm font-semibold">
+              <Plus className="size-4" aria-hidden="true" /> Add a new turf
+            </Link>
+          </div>
+          <p className="text-xs text-muted-foreground">Already on PitchPin? Claim it. Not listed yet? Add it.</p>
+        </section>
+      )}
 
       {profile && (
         <ReminderSettings initial={{ emailOptIn: profile.emailOptIn, pushOptIn: profile.pushOptIn }} />
