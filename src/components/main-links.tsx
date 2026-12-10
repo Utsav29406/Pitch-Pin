@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 const links = [
   { href: "/turfs", label: "Explore turfs", match: (p: string) => p.startsWith("/turf") },
   { href: "/bookings", label: "My bookings", match: (p: string) => p.startsWith("/bookings") || p.startsWith("/checkout") },
-  { href: "/partner", label: "For turf owners", match: (p: string) => p.startsWith("/partner") || p.startsWith("/owner") },
 ];
 
 const track = "relative hidden items-center gap-0.5 rounded-full bg-night/5 p-1 lg:flex";
