@@ -1,16 +1,16 @@
-import { ChevronRight, Search } from "lucide-react";
-import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AndroidTonight, type HourTurf } from "@/components/home/android-tonight";
 import { CountUp } from "@/components/home/count-up";
 import { HeroMatch } from "@/components/home/hero-match";
 import { HeroSearch } from "@/components/home/search-bar";
 import { CompactRow, HowItWorks, PartnerCta, SectionHead, SportTiles, SquadPromo } from "@/components/home/sections";
 import { VenueCard } from "@/components/venue-card";
-import { getDaySummaries } from "@/lib/availability";
-import { nextDays } from "@/lib/format";
+import { type DaySummary, getDaySummaries } from "@/lib/availability";
+import { greetingIST, nextDays } from "@/lib/format";
 import { isAndroidPhone } from "@/lib/platform";
-import { SPORTS, type VenueInfo } from "@/lib/types";
+import type { VenueInfo } from "@/lib/types";
 import { fromPrice, getVenues } from "@/lib/venues";
 
 export default function HomePage() {
@@ -46,8 +46,6 @@ export default function HomePage() {
           <HeroMatch />
         </div>
       </section>
-
-      <AndroidTop />
 
       <section className="android-hide mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 md:px-6 lg:gap-8">
         <SectionHead eyebrow="What are you playing?" title="Pick your game" center />
@@ -128,19 +126,7 @@ async function Tonight() {
     eyebrow = "Find your ground";
   }
 
-  if (venues.length > 0 && (await isAndroidPhone())) {
-    // Android: one plain list, no carousel.
-    const seen = new Set<string>();
-    const list = [...spotlight, ...popular].filter((v) => !seen.has(v.id) && seen.add(v.id)).slice(0, 10);
-    return (
-      <section className="flex w-full flex-col gap-3 px-4">
-        <SectionHead title={open.length > 0 ? "Open tonight" : title} href="/turfs" linkLabel="See all" />
-        {list.map((v) => (
-          <CompactRow key={v.id} venue={v} summary={summaries.get(v.id)} date={today} />
-        ))}
-      </section>
-    );
-  }
+  if (await isAndroidPhone()) return <AndroidHome venues={venues} todaySummaries={summaries} />;
 
   if (venues.length === 0) {
     return (
@@ -257,37 +243,27 @@ function PitchLines() {
   );
 }
 
-/** Android only (hidden elsewhere by CSS): a search field and sport chips instead of the hero. */
-function AndroidTop() {
-  return (
-    <section className="android-only -mb-4 flex-col gap-3 pt-1">
-      <form action="/turfs" role="search" className="mx-4 flex h-13 items-center gap-3 rounded-full bg-secondary px-5">
-        <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <input
-          name="q"
-          type="search"
-          enterKeyHint="search"
-          placeholder="Search turf or area"
-          aria-label="Search turf or area"
-          className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
-        />
-      </form>
-      <ul className="no-scrollbar flex gap-2 overflow-x-auto px-4" aria-label="Sports">
-        <li className="shrink-0">
-          <Link href="/turfs" className="inline-flex h-10 items-center rounded-xl bg-[#cfe5d6] px-4 text-sm font-semibold text-[#0c3b1f]">
-            All
-          </Link>
-        </li>
-        {SPORTS.map((s) => (
-          <li key={s.id} className="shrink-0">
-            <Link href={`/turfs?sport=${s.id}`} className="inline-flex h-10 items-center rounded-xl border bg-card px-4 text-sm font-semibold">
-              {s.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+/** Android home top: free turfs per hour for the rest of today, or tomorrow once today is over. */
+async function AndroidHome({ venues, todaySummaries }: { venues: VenueInfo[]; todaySummaries: Map<string, DaySummary> }) {
+  const [today, tomorrow] = nextDays(2);
+  let day: "today" | "tomorrow" = "today";
+  let date = today;
+  let summaries = todaySummaries;
+  if (![...summaries.values()].some((s) => s.hasOpen)) {
+    day = "tomorrow";
+    date = tomorrow;
+    summaries = await getDaySummaries(venues, tomorrow);
+  }
+  const byHour = new Map<number, HourTurf[]>();
+  for (const v of venues) {
+    for (const h of summaries.get(v.id)?.openHours ?? []) {
+      const t = { slug: v.slug, name: v.name, area: v.area, sport: v.sports[0], photo: v.photoUrl ?? null, from: fromPrice(v) };
+      byHour.set(h, [...(byHour.get(h) ?? []), t]);
+    }
+  }
+  const hours = [...byHour.entries()].sort((a, b) => a[0] - b[0]).slice(0, 8).map(([hour, turfs]) => ({ hour, turfs }));
+  const total = venues.filter((v) => summaries.get(v.id)?.hasOpen).length;
+  return <AndroidTonight greeting={greetingIST()} total={total} day={day} date={date} hours={hours} />;
 }
 
 /** Android only: the 3 steps folded into one row at the end. */

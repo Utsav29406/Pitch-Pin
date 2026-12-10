@@ -67,3 +67,9 @@ export function mmss(totalSeconds: number) {
   const s = Math.max(0, Math.floor(totalSeconds));
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
+
+/** "Good morning." / "Good afternoon." / "Good evening." for the current IST hour. */
+export function greetingIST(now = new Date()) {
+  const h = new Date(now.getTime() + IST_OFFSET_MS).getUTCHours();
+  return h < 5 ? "Late night." : h < 12 ? "Good morning." : h < 17 ? "Good afternoon." : "Good evening.";
+}
