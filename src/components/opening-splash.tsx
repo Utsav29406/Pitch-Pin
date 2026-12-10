@@ -2,18 +2,19 @@
  * Kick-off opening screen: the pin pops up, a ball rolls in, is chipped up and lands on the centre spot
  * inside the pin, the name slides out and a green circle bursts out of the pin into the app.
  *
- * Plays once per visit (sessionStorage), on top of the page that is already loading underneath.
- * Skipped when opened as an installed app: the phone already shows its own launch screen there.
- * The inline script runs before the overlay is painted, so a repeat visit never flashes it. Tap to skip.
+ * Plays on top of the page that is already loading underneath, in the browser and in the installed app
+ * (iPhone and Android), on a fresh open: again after 30 minutes away, not on every reload.
+ * With Reduce Motion on, it shows the finished logo and fades out instead.
+ * The inline script runs before the overlay is painted, so a skipped open never flashes it. Tap to skip.
  */
 const script = `(function(){var d=document.documentElement;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__ppInstall=e;window.dispatchEvent(new Event("pp-installable"))});
-var app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-if(app){d.dataset.splash="off";d.dataset.app="1";return}
-try{if(sessionStorage.getItem("pp-splash")){d.dataset.splash="off";return}sessionStorage.setItem("pp-splash","1")}catch(e){}
+if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)d.dataset.app="1";
+try{var last=+localStorage.getItem("pp-splash-at")||0,now=Date.now();localStorage.setItem("pp-splash-at",String(now));
+if(now-last<18e5){d.dataset.splash="off";return}}catch(e){}
 function done(){d.dataset.splash="off"}
 document.addEventListener("pointerdown",function f(e){if(e.target.closest&&e.target.closest(".ks")){done();document.removeEventListener("pointerdown",f)}});
-setTimeout(done,3100)})()`;
+setTimeout(done,matchMedia("(prefers-reduced-motion: reduce)").matches?1700:3100)})()`;
 
 export function OpeningSplash() {
   return (

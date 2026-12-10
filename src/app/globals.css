@@ -392,7 +392,15 @@ body:has(.admin-theme) .site-main { padding-bottom: 0; display: flex; flex-direc
   animation: ks-fade .3s 2.65s forwards, ks-gone .01s 2.95s forwards; }
 @media (min-width: 768px) { .ks { --tile: 96px; --spot-y: -8.2px; --spot-scale: .27; --burst: 80; } }
 html[data-splash="off"] .ks, body:has(.admin-theme) .ks { display: none; }
-@media (prefers-reduced-motion: reduce) { .ks { display: none; } }
+/* Reduce Motion: no rolling or bursting, just the finished logo, then a gentle fade. */
+@media (prefers-reduced-motion: reduce) {
+  .ks { animation: ks-fade .4s 1.2s forwards, ks-gone .01s 1.6s forwards; }
+  .ks * { animation: none !important; }
+  .ks :is(.ks-tile, .ks-word, .ks-line) { transform: none; }
+  .ks .ks-tag { opacity: 1; }
+  .ks .ks-spot { fill: #e9c46a; stroke: #8a5f12; }
+  .ks :is(.ks-ball, .ks-ripple, .ks-burst) { display: none; }
+}
 .ks-lockup { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; }
 .ks-pinbox { position: relative; width: var(--tile); height: var(--tile); }
 .ks-tile { width: 100%; height: 100%; border-radius: 22%; background: var(--primary); padding: 8px; transform: scale(0);
