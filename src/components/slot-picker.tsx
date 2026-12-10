@@ -51,9 +51,13 @@ export function SlotPicker({ slug, courts, days, initialDate, initialHour, simpl
   const [sel, setSel] = useState<number[]>([]);
   const [pending, startTransition] = useTransition();
 
+  // The court/date of the latest request: a slow answer for an earlier pick must not overwrite the grid.
+  const latest = useRef("");
   const load = useCallback(() => {
+    const key = `${courtId}|${date}`;
+    latest.current = key;
     fetchSlots(courtId, date).then((fresh) => {
-      if (!fresh) return;
+      if (!fresh || latest.current !== key) return;
       setSlots(fresh);
       const w = want.current;
       if (w) {

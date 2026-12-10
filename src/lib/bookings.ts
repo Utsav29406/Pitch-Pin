@@ -56,6 +56,12 @@ export async function createHold(user: CurrentUser, input: HoldInput) {
     throw new BookingError("That slot has already started. Pick a later time.");
   }
 
+  // One person can't keep a whole evening on hold.
+  const myHolds = await db().booking.count({ where: { userId: user.id, status: "HELD", holdExpiresAt: { gt: now } } });
+  if (myHolds >= 3) {
+    throw new BookingError("You already have 3 slots on hold. Pay for or cancel one in My bookings first.");
+  }
+
   const court = await db().court.findUnique({ where: { id: courtId }, include: { venue: true } });
   if (!court) throw new BookingError("This court no longer exists.");
   if (startHour < court.venue.openHour || endHour > court.venue.closeHour) {
@@ -70,7 +76,13 @@ export async function createHold(user: CurrentUser, input: HoldInput) {
   for (const b of stale) await expireBooking(b.id);
 
   const amount = priceForRange(court, startHour, endHour);
-  const holdExpiresAt = new Date(now.getTime() + HOLD_MINUTES[mode] * 60_000);
+  // A long split hold never runs past kick-off (a full-payment hold keeps its 8 minutes).
+  const holdExpiresAt = new Date(
+    Math.max(
+      now.getTime() + HOLD_MINUTES.FULL * 60_000,
+      Math.min(now.getTime() + HOLD_MINUTES[mode] * 60_000, slotInstant(date, startHour).getTime()),
+    ),
+  );
   const hours = Array.from({ length: endHour - startHour }, (_, i) => startHour + i);
 
   try {
@@ -108,11 +120,18 @@ export async function changePaymentMode(user: CurrentUser, bookingId: string, mo
   });
   if (!booking || booking.status !== "HELD") throw new BookingError("This hold has ended.");
   if (booking.holdExpiresAt <= new Date()) throw new BookingError("This hold has ended.");
-  if (booking.shares.some((s) => s.status !== "PENDING" || s.razorpayPaymentLinkId || s.paymentLinkUrl)) {
-    throw new BookingError("Payment links have already gone out, so the split can't change.");
+  if (booking.shares.some((s) => s.status !== "PENDING" || s.razorpayPaymentLinkId || s.paymentLinkUrl || s.razorpayOrderId)) {
+    throw new BookingError("A payment has already started, so the way you pay can't change now.");
   }
   const size = mode === "SPLIT" ? Math.min(22, Math.max(2, squadSize)) : 1;
-  const holdExpiresAt = new Date(booking.createdAt.getTime() + HOLD_MINUTES[mode] * 60_000);
+  // Going back to Full after a while in Split must not end the hold on the spot: keep at least 3 minutes,
+  // but never more than the hold already had (so toggling can't stretch it).
+  const byMode = booking.createdAt.getTime() + HOLD_MINUTES[mode] * 60_000;
+  const holdExpiresAt = new Date(
+    mode === "FULL"
+      ? Math.min(booking.holdExpiresAt.getTime(), Math.max(byMode, Date.now() + 3 * 60_000))
+      : Math.max(booking.holdExpiresAt.getTime(), Math.min(byMode, slotInstant(isoFromDate(booking.date), booking.startHour).getTime())),
+  );
 
   await db().$transaction([
     db().paymentShare.deleteMany({ where: { bookingId } }),
@@ -191,9 +210,13 @@ export async function createSquadPaymentLinks(user: CurrentUser, bookingId: stri
  * last share is paid. If the hold already lapsed, the payment is refunded.
  * Safe to call more than once for the same payment.
  */
-export async function markSharePaid(shareId: string, paymentId: string) {
+export async function markSharePaid(shareId: string, paymentId: string): Promise<"paid" | "refunded" | "ignored"> {
   const share = await db().paymentShare.findUnique({ where: { id: shareId }, include: { booking: true } });
-  if (!share || share.status !== "PENDING") return;
+  if (!share) {
+    console.error("[payment] captured payment for a share that no longer exists; refund by hand:", shareId, paymentId);
+    return "ignored";
+  }
+  if (share.status !== "PENDING") return share.status === "REFUNDED" ? "refunded" : "ignored";
 
   const lapsed =
     share.booking.status === "EXPIRED" ||
@@ -204,16 +227,16 @@ export async function markSharePaid(shareId: string, paymentId: string) {
     where: { id: shareId, status: "PENDING" },
     data: { status: "PAID", razorpayPaymentId: paymentId, paidAt: new Date() },
   });
-  if (updated.count === 0) return;
+  if (updated.count === 0) return "ignored";
 
   if (lapsed) {
-    if (share.booking.status === "HELD") await expireBooking(share.bookingId);
-    else await refundShare(shareId);
-    return;
+    // If the expiry sweep got there first it may have read the shares before this one was PAID, so refund it here.
+    if (share.booking.status !== "HELD" || !(await expireBooking(share.bookingId))) await refundShare(shareId);
+    return "refunded";
   }
 
   const pending = await db().paymentShare.count({ where: { bookingId: share.bookingId, status: "PENDING" } });
-  if (pending > 0) return;
+  if (pending > 0) return "paid";
 
   const confirmed = await db().booking.updateMany({
     where: { id: share.bookingId, status: "HELD" },
@@ -227,6 +250,7 @@ export async function markSharePaid(shareId: string, paymentId: string) {
     });
     await sendBookingConfirmed(b.id);
   }
+  return "paid";
 }
 
 async function refundShare(shareId: string) {

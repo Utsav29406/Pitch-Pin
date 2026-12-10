@@ -10,6 +10,7 @@ import { VenueCard } from "@/components/venue-card";
 import { type DaySummary, getDaySummaries } from "@/lib/availability";
 import { greetingIST, nextDays } from "@/lib/format";
 import { isAndroidPhone } from "@/lib/platform";
+import { priceForHour } from "@/lib/pricing";
 import type { VenueInfo } from "@/lib/types";
 import { fromPrice, getVenues } from "@/lib/venues";
 
@@ -257,7 +258,9 @@ async function AndroidHome({ venues, todaySummaries }: { venues: VenueInfo[]; to
   const byHour = new Map<number, HourTurf[]>();
   for (const v of venues) {
     for (const h of summaries.get(v.id)?.openHours ?? []) {
-      const t = { slug: v.slug, name: v.name, area: v.area, sport: v.sports[0], photo: v.photoUrl ?? null, from: fromPrice(v) };
+      // Price for this hour (peak rates included), cheapest court.
+      const from = v.courts.length ? Math.min(...v.courts.map((c) => priceForHour(c, h))) : null;
+      const t = { slug: v.slug, name: v.name, area: v.area, sport: v.sports[0], photo: v.photoUrl ?? null, from };
       byHour.set(h, [...(byHour.get(h) ?? []), t]);
     }
   }

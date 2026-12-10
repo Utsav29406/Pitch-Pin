@@ -110,7 +110,7 @@ async function Discover({ searchParams }: { searchParams: PageProps<"/turfs">["s
         ) : android ? (
           <div className="flex flex-col gap-3">
             {rows.map((r) => (
-              <CompactRow key={r.venue.id} venue={r.venue} summary={r.summary} date={date} />
+              <CompactRow key={r.venue.id} venue={r.venue} summary={r.summary} date={date} isToday={isToday} />
             ))}
           </div>
         ) : (

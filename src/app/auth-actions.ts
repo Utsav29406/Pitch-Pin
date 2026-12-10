@@ -71,12 +71,18 @@ async function signIn(input: { email: string; password: string }, adminOnly: boo
     return { ok: false, error: `Too many wrong passwords. Try again in ${LOCK_MIN} minutes.` };
   }
   if (!(await verifyPassword(password, user.passwordHash))) {
-    const fails = user.failedLogins + 1;
-    const lock = fails >= MAX_PASSWORD_FAILS;
-    await db().profile.update({
+    // Count in the database so parallel guesses can't all read the same old number.
+    const { failedLogins } = await db().profile.update({
       where: { id: user.id },
-      data: { failedLogins: lock ? 0 : fails, lockedUntil: lock ? new Date(Date.now() + LOCK_MIN * 60_000) : null },
+      data: { failedLogins: { increment: 1 } },
+      select: { failedLogins: true },
     });
+    if (failedLogins >= MAX_PASSWORD_FAILS) {
+      await db().profile.update({
+        where: { id: user.id },
+        data: { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MIN * 60_000) },
+      });
+    }
     return wrong;
   }
   if (user.failedLogins) await db().profile.update({ where: { id: user.id }, data: { failedLogins: 0 } });

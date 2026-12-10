@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { signInAction, signUpAction } from "@/app/auth-actions";
 import { chromeIntent } from "@/lib/in-app";
 import { cn } from "@/lib/utils";
+import { safeNext } from "@/lib/safe-next";
 
 const MIN_PASSWORD = 8;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -33,10 +34,6 @@ function strength(pw: string) {
   if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++;
   if (/\d|[^A-Za-z0-9]/.test(pw)) s++;
   return s;
-}
-
-function safeNext(raw: string | null) {
-  return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
 }
 
 export function LoginForm({ google = false }: { google?: boolean }) {

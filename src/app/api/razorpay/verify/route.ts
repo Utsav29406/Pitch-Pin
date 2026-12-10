@@ -33,6 +33,12 @@ export async function POST(request: NextRequest) {
   const share = await db().paymentShare.findUnique({ where: { razorpayOrderId: p.razorpay_order_id } });
   if (!share) return NextResponse.json({ error: "Order not found." }, { status: 404 });
 
-  await markSharePaid(share.id, p.razorpay_payment_id);
+  const result = await markSharePaid(share.id, p.razorpay_payment_id);
+  if (result === "refunded") {
+    return NextResponse.json(
+      { error: "Your hold ended before the payment went through, so it's being refunded. Please book again." },
+      { status: 409 },
+    );
+  }
   return NextResponse.json({ ok: true, bookingId: share.bookingId });
 }

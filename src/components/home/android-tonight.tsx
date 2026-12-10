@@ -83,12 +83,12 @@ export function AndroidTonight({
 
       {cur && (
         <section className="flex flex-col gap-3 px-4" aria-live="polite">
-          <div className="flex items-baseline justify-between">
+          <div className="flex items-center justify-between">
             <h2 className="font-sans text-[17px] font-bold">
               Free at {hourLabel(cur.hour)}
               {day === "tomorrow" ? " tomorrow" : ""}
             </h2>
-            <Link href={`/turfs?date=${date}`} className="text-sm font-semibold text-primary">
+            <Link href={`/turfs?date=${date}`} className="-my-3 -mr-2 inline-flex h-11 items-center px-2 text-sm font-semibold text-primary">
               See all
             </Link>
           </div>
@@ -102,7 +102,7 @@ export function AndroidTonight({
                     <small className="text-xs text-muted-foreground">{t.area}</small>
                     <span className="mt-1.5 rounded-lg bg-[#e6f1e9] px-2 py-0.5 text-xs font-bold whitespace-nowrap text-primary tabular">
                       {hourLabel(cur.hour)}
-                      {t.from != null && ` · from ${rupees(t.from)}`}
+                      {t.from != null && ` · ${rupees(t.from)}`}
                     </span>
                   </span>
                 </Link>

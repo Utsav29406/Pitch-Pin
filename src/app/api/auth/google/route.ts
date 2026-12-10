@@ -3,10 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { authUrl, newPkce, OAUTH_COOKIE } from "@/lib/auth/google";
 import { appUrl, hasGoogle } from "@/lib/env";
 import { isInAppBrowser } from "@/lib/in-app";
-
-function safeNext(raw: string | null) {
-  return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
-}
+import { safeNext } from "@/lib/safe-next";
 
 /** Start "Continue with Google". Always runs on the main address so the callback finds its cookie. */
 export async function GET(req: NextRequest) {

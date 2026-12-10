@@ -60,7 +60,7 @@ export function SportTiles() {
 }
 
 /** Compact list row for phones: thumbnail, details, rating, time chips. */
-export function CompactRow({ venue, summary, date }: { venue: VenueInfo; summary?: DaySummary; date: string }) {
+export function CompactRow({ venue, summary, date, isToday = true }: { venue: VenueInfo; summary?: DaySummary; date: string; isToday?: boolean }) {
   const href = `/turf/${venue.slug}?date=${date}`;
   const evening = summary?.openHours.filter((h) => h >= 17) ?? [];
   const chips = (evening.length ? evening : (summary?.openHours ?? [])).slice(0, 3);
@@ -100,7 +100,7 @@ export function CompactRow({ venue, summary, date }: { venue: VenueInfo; summary
             ))}
           </ul>
         ) : (
-          <p className="text-xs text-muted-foreground">Full today</p>
+          <p className="text-xs text-muted-foreground">{isToday ? "Full today" : "Full on this day"}</p>
         )}
       </div>
     </article>
